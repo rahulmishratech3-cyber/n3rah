@@ -1,0 +1,1080 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized studio administrator granted access to analytics, CRM, quotations, and billing.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "owner"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "role", "createdAt"]
+    },
+    "PageVisit": {
+      "title": "PageVisit",
+      "description": "Privacy-respecting first-party page visit event recorded for website traffic analytics.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^/[a-zA-Z0-9/_\\-]*$"
+        },
+        "pageTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "referrer": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["desktop", "tablet", "mobile"]
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "screenWidth": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["path", "pageTitle", "referrer", "deviceType", "sessionId", "screenWidth", "createdAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Prospective client inquiry or CRM opportunity.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "serviceType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "budgetRange": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "timeline": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "contacted", "qualified", "proposal_sent", "won", "lost"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["contact_form", "cost_estimator", "manual", "referral"]
+        },
+        "estimatedValue": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD"]
+        },
+        "assignedTo": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "nextFollowUp": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "consentAccepted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "phone",
+        "company",
+        "serviceType",
+        "budgetRange",
+        "timeline",
+        "message",
+        "status",
+        "source",
+        "estimatedValue",
+        "currency",
+        "assignedTo",
+        "nextFollowUp",
+        "notes",
+        "consentAccepted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Quotation": {
+      "title": "Quotation",
+      "description": "Formal commercial quotation prepared for a prospective or active client.",
+      "type": "object",
+      "properties": {
+        "quoteNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "leadId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "clientCompany": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "clientAddress": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "projectTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD"]
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of up to 20 line items."
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discountPercent": {
+          "type": "number"
+        },
+        "taxRate": {
+          "type": "number"
+        },
+        "taxAmount": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "sent", "accepted", "rejected", "expired"]
+        },
+        "validUntil": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "terms": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "quoteNumber",
+        "leadId",
+        "clientName",
+        "clientEmail",
+        "clientCompany",
+        "clientAddress",
+        "projectTitle",
+        "currency",
+        "items",
+        "subtotal",
+        "discountPercent",
+        "taxRate",
+        "taxAmount",
+        "total",
+        "status",
+        "validUntil",
+        "terms",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Billing invoice issued to a client for project milestones or retainers.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "quotationId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "leadId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "clientCompany": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "clientAddress": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "clientTaxId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "projectTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD"]
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of up to 20 invoice line items."
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "discountPercent": {
+          "type": "number"
+        },
+        "taxRate": {
+          "type": "number"
+        },
+        "taxAmount": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "amountPaid": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "sent", "partially_paid", "paid", "overdue", "cancelled"]
+        },
+        "issueDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "paymentMethod": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "invoiceNumber",
+        "quotationId",
+        "leadId",
+        "clientName",
+        "clientEmail",
+        "clientCompany",
+        "clientAddress",
+        "clientTaxId",
+        "projectTitle",
+        "currency",
+        "items",
+        "subtotal",
+        "discountPercent",
+        "taxRate",
+        "taxAmount",
+        "total",
+        "amountPaid",
+        "status",
+        "issueDate",
+        "dueDate",
+        "paymentMethod",
+        "notes",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioSettings": {
+      "title": "StudioSettings",
+      "description": "Studio company profile, tax registration, and banking instructions for quotations and invoices.",
+      "type": "object",
+      "properties": {
+        "studioName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "legalEntity": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "taxId": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "bankName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "accountName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "accountNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "ifscOrSwift": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "upiId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "defaultTaxRate": {
+          "type": "number"
+        },
+        "defaultTerms": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studioName",
+        "legalEntity",
+        "email",
+        "phone",
+        "address",
+        "taxId",
+        "bankName",
+        "accountName",
+        "accountNumber",
+        "ifscOrSwift",
+        "upiId",
+        "defaultTaxRate",
+        "defaultTerms",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ClientProject": {
+      "title": "ClientProject",
+      "description": "Active client delivery engagement with bounded milestone tracking visible to the owning client and studio admins.",
+      "type": "object",
+      "properties": {
+        "projectCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "projectTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "clientCompany": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "leadId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "serviceType": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["discovery", "in_progress", "staging_review", "launched", "maintenance"]
+        },
+        "progressPercent": {
+          "type": "number"
+        },
+        "targetLaunchDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "stagingUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "repositoryUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "leadEngineer": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "milestones": {
+          "type": "array",
+          "description": "Bounded list of up to 12 project delivery milestones."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "projectCode",
+        "projectTitle",
+        "clientName",
+        "clientEmail",
+        "clientCompany",
+        "leadId",
+        "serviceType",
+        "status",
+        "progressPercent",
+        "targetLaunchDate",
+        "stagingUrl",
+        "repositoryUrl",
+        "leadEngineer",
+        "summary",
+        "milestones",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Client support request tied to a verified client account with studio engineering response tracking.",
+      "type": "object",
+      "properties": {
+        "ticketNumber": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "clientUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "clientCompany": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "projectTitle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["bug", "feature_request", "billing", "deployment", "general"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "urgent"]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 2500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "in_progress", "waiting_client", "resolved", "closed"]
+        },
+        "adminResponse": {
+          "type": "string",
+          "maxLength": 2500
+        },
+        "sourceCollection": {
+          "type": "string",
+          "enum": ["leads", "client_projects", "quotations", "invoices", "admin"]
+        },
+        "sourceDocId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ticketNumber",
+        "clientUid",
+        "clientName",
+        "clientEmail",
+        "clientCompany",
+        "projectTitle",
+        "category",
+        "priority",
+        "subject",
+        "description",
+        "status",
+        "adminResponse",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Studio team member or engineering pod profile published on the Team page and optional official NFC contact card.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "department": {
+          "type": "string",
+          "enum": [
+            "Founding Leadership",
+            "Engineering & Architecture",
+            "Product & Delivery",
+            "Design & Growth",
+            "Operations"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "initials": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "bio": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 800
+        },
+        "focusAreas": {
+          "type": "array",
+          "description": "Bounded list of 1 to 6 core engineering or delivery specialties."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "whatsapp": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "nfcEnabled": {
+          "type": "boolean"
+        },
+        "nfcSlug": {
+          "type": "string",
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]*$"
+        },
+        "cardSerial": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]*$"
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "displayOrder": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "role",
+        "department",
+        "location",
+        "initials",
+        "bio",
+        "focusAreas",
+        "email",
+        "phone",
+        "whatsapp",
+        "nfcEnabled",
+        "nfcSlug",
+        "cardSerial",
+        "tagline",
+        "displayOrder",
+        "isActive",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Client review submitted via the public Home page form or curated directly by studio administrators.",
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "company": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "projectTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "outcome": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "hidden"]
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "displayOrder": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "author",
+        "role",
+        "company",
+        "projectTitle",
+        "outcome",
+        "quote",
+        "rating",
+        "status",
+        "isFeatured",
+        "displayOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Publicly readable website content, WhatsApp chat configuration, contact details, and Home section visibility controls managed exclusively by studio administrators.",
+      "type": "object",
+      "properties": {
+        "studioName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "locationText": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "contactEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "contactPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "heroEyebrow": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "heroTitle": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 180
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "maxLength": 450
+        },
+        "heroPrimaryCta": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "heroSecondaryCta": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "footerTagline": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "whatsappEnabled": {
+          "type": "boolean"
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "whatsappTitle": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "whatsappSubtitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "whatsappGreeting": {
+          "type": "string",
+          "maxLength": 320
+        },
+        "whatsappDefaultMessage": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "showAnnouncement": {
+          "type": "boolean"
+        },
+        "announcementText": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "showServicesSection": {
+          "type": "boolean"
+        },
+        "showWorkSection": {
+          "type": "boolean"
+        },
+        "showTestimonialsSection": {
+          "type": "boolean"
+        },
+        "showWhyUsSection": {
+          "type": "boolean"
+        },
+        "showFaqSection": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "studioName",
+        "locationText",
+        "contactEmail",
+        "contactPhone",
+        "heroEyebrow",
+        "heroTitle",
+        "heroSubtitle",
+        "heroPrimaryCta",
+        "heroSecondaryCta",
+        "footerTagline",
+        "linkedinUrl",
+        "githubUrl",
+        "instagramUrl",
+        "whatsappEnabled",
+        "whatsappNumber",
+        "whatsappTitle",
+        "whatsappSubtitle",
+        "whatsappGreeting",
+        "whatsappDefaultMessage",
+        "showAnnouncement",
+        "announcementText",
+        "showServicesSection",
+        "showWorkSection",
+        "showTestimonialsSection",
+        "showWhyUsSection",
+        "showFaqSection",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UIDs for role-based access control."
+    },
+    "/page_visits/{visitId}": {
+      "schema": { "$ref": "#/entities/PageVisit" },
+      "description": "Append-only website visit analytics events."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "CRM leads captured from the public website or created by admins."
+    },
+    "/quotations/{quotationId}": {
+      "schema": { "$ref": "#/entities/Quotation" },
+      "description": "Commercial quotations and project proposals."
+    },
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "Client billing invoices and payment tracking records."
+    },
+    "/studio_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StudioSettings" },
+      "description": "Private studio billing profile and payment details."
+    },
+    "/client_projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ClientProject" },
+      "description": "Client delivery milestones and project progress visible strictly to the owning client and studio admins."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Client-submitted support tickets and studio engineering responses."
+    },
+    "/team_members/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Publicly active N3Rah Tech team profiles and internal NFC card roster managed exclusively by studio admins."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Client testimonials and reviews; public creates land in pending state for admin moderation."
+    },
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Non-sensitive public website copy, WhatsApp chat config, and section visibility toggles managed by studio admins."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "N3Rah Tech",
+  "description": "Custom software engineering, high-converting web platforms, and business automation studio — with full legal compliance, website analytics, integrated CRM, and quotations & billing management.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

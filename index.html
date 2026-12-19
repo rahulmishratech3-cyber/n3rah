@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta name="theme-color" content="#060B14" />
+    <meta name="author" content="Rahul Mishra, Vaibhaw Mishra — N3Rah Tech" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/assets/aistudio/logo_n3rah-removebg-preview_260188d8.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="/assets/aistudio/logo_n3rah-removebg-preview_260188d8.png"
+    />
+    <link rel="canonical" href="https://n3rah.vercel.app/" />
+
+    <title>N3Rah Tech — Custom Software &amp; Web Engineering Studio</title>
+    <meta
+      name="description"
+      content="Custom software, high-speed websites, SaaS MVPs, and WhatsApp automation engineered in Delhi NCR by senior founders with 100% source code ownership."
+    />
+
+    <!-- OpenGraph Social Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="N3Rah Tech" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://n3rah.vercel.app/" />
+    <meta
+      property="og:title"
+      content="N3Rah Tech — Custom Software &amp; Web Engineering Studio"
+    />
+    <meta
+      property="og:description"
+      content="Custom software, high-speed websites, SaaS MVPs, and WhatsApp automation engineered in Delhi NCR by senior founders with 100% source code ownership."
+    />
+    <meta
+      property="og:image"
+      content="/assets/aistudio/logo_n3rah-removebg-preview_260188d8.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="N3Rah Tech — Custom Software and Web Engineering Studio in Delhi NCR"
+    />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="N3Rah Tech — Custom Software &amp; Web Engineering Studio"
+    />
+    <meta
+      name="twitter:description"
+      content="Custom software, high-speed websites, SaaS MVPs, and WhatsApp automation engineered in Delhi NCR by senior founders with 100% source code ownership."
+    />
+    <meta
+      name="twitter:image"
+      content="/assets/aistudio/logo_n3rah-removebg-preview_260188d8.png"
+    />
+
+    <!-- Organization & ProfessionalService Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["Organization", "ProfessionalService"],
+            "@id": "https://n3rah.vercel.app/#organization",
+            "name": "N3Rah Tech",
+            "legalName": "N3Rah Tech Digital Engineering Studio",
+            "url": "https://n3rah.vercel.app",
+            "logo": "https://n3rah.vercel.app/assets/aistudio/logo_n3rah-removebg-preview_260188d8.png",
+            "description": "Founder-led custom software, high-speed web engineering, SaaS MVP, mobile application, and WhatsApp Business automation studio based in Delhi NCR, India.",
+            "email": "n3rah.tech3@gmail.com",
+            "founders": [
+              {
+                "@type": "Person",
+                "name": "Rahul Mishra",
+                "jobTitle": "Co-Founder & Lead Systems Architect"
+              },
+              {
+                "@type": "Person",
+                "name": "Vaibhaw Mishra",
+                "jobTitle": "Co-Founder & Product Engineering Lead"
+              }
+            ],
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Delhi NCR",
+              "addressRegion": "Delhi",
+              "addressCountry": "IN"
+            },
+            "areaServed": [
+              "New Delhi",
+              "Noida",
+              "Gurugram",
+              "Ghaziabad",
+              "Faridabad",
+              "India",
+              "United States",
+              "United Kingdom",
+              "United Arab Emirates"
+            ],
+            "knowsAbout": [
+              "Custom Software Development",
+              "High-Speed Business Websites",
+              "SaaS MVP Engineering",
+              "Technical SEO & Core Web Vitals",
+              "WhatsApp Business API Automation",
+              "GST Billing & Ledger Software",
+              "Healthcare & Blood Bank Platforms"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://n3rah.vercel.app/#website",
+            "url": "https://n3rah.vercel.app",
+            "name": "N3Rah Tech",
+            "publisher": {
+              "@id": "https://n3rah.vercel.app/#organization"
+            },
+            "inLanguage": "en-IN"
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('n3rah_theme') || 'dark';
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          var size = localStorage.getItem('n3rah_font_size') || 'md';
+          document.documentElement.setAttribute('data-font-size', size);
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F6F9FC] text-slate-900 dark:bg-[#060B14] dark:text-slate-100 antialiased selection:bg-sky-500 selection:text-white transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

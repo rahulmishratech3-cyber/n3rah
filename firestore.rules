@@ -1,0 +1,731 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ==================== PRIMITIVES ====================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email == 'n3rah.tech3@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin();
+    }
+
+    function isValidLineItems(items) {
+      return items is list &&
+        items.size() >= 1 &&
+        items.size() <= 20 &&
+        items[0] is map &&
+        items[0].keys().hasAll(['id', 'description', 'sacCode', 'quantity', 'unitPrice']) &&
+        items[0].keys().hasOnly(['id', 'description', 'sacCode', 'quantity', 'unitPrice']) &&
+        items[0].id is string && items[0].id.size() >= 1 && items[0].id.size() <= 40 &&
+        items[0].description is string && items[0].description.size() >= 1 && items[0].description.size() <= 240 &&
+        items[0].sacCode is string && items[0].sacCode.size() <= 20 &&
+        items[0].quantity is number && items[0].quantity >= 1 && items[0].quantity <= 10000 &&
+        items[0].unitPrice is number && items[0].unitPrice >= 0 && items[0].unitPrice <= 100000000;
+    }
+
+    function isValidMilestones(items) {
+      return items is list &&
+        items.size() >= 1 &&
+        items.size() <= 12 &&
+        items[0] is map &&
+        items[0].keys().hasAll(['id', 'title', 'dueDate', 'status', 'deliverable']) &&
+        items[0].keys().hasOnly(['id', 'title', 'dueDate', 'status', 'deliverable']) &&
+        items[0].id is string && items[0].id.size() >= 1 && items[0].id.size() <= 40 &&
+        items[0].title is string && items[0].title.size() >= 2 && items[0].title.size() <= 140 &&
+        items[0].dueDate is string && items[0].dueDate.size() <= 40 &&
+        items[0].status in ['upcoming', 'in_progress', 'completed', 'blocked'] &&
+        items[0].deliverable is string && items[0].deliverable.size() <= 400;
+    }
+
+    function isValidFocusAreas(items) {
+      return items is list &&
+        items.size() >= 1 &&
+        items.size() <= 6 &&
+        items[0] is string &&
+        items[0].size() >= 1 &&
+        items[0].size() <= 60;
+    }
+
+    function isRegisteredClientRecord(col, docId) {
+      return isValidId(docId) && (
+        (col == 'leads' &&
+          exists(/databases/$(database)/documents/leads/$(docId)) &&
+          get(/databases/$(database)/documents/leads/$(docId)).data.email == request.auth.token.email) ||
+        (col == 'client_projects' &&
+          exists(/databases/$(database)/documents/client_projects/$(docId)) &&
+          get(/databases/$(database)/documents/client_projects/$(docId)).data.clientEmail == request.auth.token.email) ||
+        (col == 'quotations' &&
+          exists(/databases/$(database)/documents/quotations/$(docId)) &&
+          get(/databases/$(database)/documents/quotations/$(docId)).data.clientEmail == request.auth.token.email) ||
+        (col == 'invoices' &&
+          exists(/databases/$(database)/documents/invoices/$(docId)) &&
+          get(/databases/$(database)/documents/invoices/$(docId)).data.clientEmail == request.auth.token.email)
+      );
+    }
+
+    // ==================== VALIDATION BLUEPRINTS ====================
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'displayName', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.role in ['admin', 'owner'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidPageVisit(data) {
+      return data.keys().hasAll(['path', 'pageTitle', 'referrer', 'deviceType', 'sessionId', 'screenWidth', 'createdAt']) &&
+        data.keys().hasOnly(['path', 'pageTitle', 'referrer', 'deviceType', 'sessionId', 'screenWidth', 'createdAt']) &&
+        data.path is string && data.path.size() >= 1 && data.path.size() <= 160 && data.path.matches('^/[a-zA-Z0-9/_\\-]*$') &&
+        data.pageTitle is string && data.pageTitle.size() >= 1 && data.pageTitle.size() <= 160 &&
+        data.referrer is string && data.referrer.size() <= 240 &&
+        data.deviceType in ['desktop', 'tablet', 'mobile'] &&
+        data.sessionId is string && data.sessionId.size() >= 6 && data.sessionId.size() <= 64 && data.sessionId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.screenWidth is int && data.screenWidth >= 240 && data.screenWidth <= 10000 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'phone', 'company', 'serviceType', 'budgetRange',
+          'timeline', 'message', 'status', 'source', 'estimatedValue',
+          'currency', 'assignedTo', 'nextFollowUp', 'notes', 'consentAccepted',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'email', 'phone', 'company', 'serviceType', 'budgetRange',
+          'timeline', 'message', 'status', 'source', 'estimatedValue',
+          'currency', 'assignedTo', 'nextFollowUp', 'notes', 'consentAccepted',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.phone is string && data.phone.size() <= 32 &&
+        data.company is string && data.company.size() <= 120 &&
+        data.serviceType is string && data.serviceType.size() >= 2 && data.serviceType.size() <= 100 &&
+        data.budgetRange is string && data.budgetRange.size() <= 80 &&
+        data.timeline is string && data.timeline.size() <= 80 &&
+        data.message is string && data.message.size() >= 5 && data.message.size() <= 2500 &&
+        data.status in ['new', 'contacted', 'qualified', 'proposal_sent', 'won', 'lost'] &&
+        data.source in ['contact_form', 'cost_estimator', 'manual', 'referral'] &&
+        data.estimatedValue is number && data.estimatedValue >= 0 && data.estimatedValue <= 1000000000 &&
+        data.currency in ['INR', 'USD'] &&
+        data.assignedTo is string && data.assignedTo.size() <= 80 &&
+        data.nextFollowUp is string && data.nextFollowUp.size() <= 40 &&
+        data.notes is string && data.notes.size() <= 3000 &&
+        data.consentAccepted is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidQuotation(data) {
+      return data.keys().hasAll([
+          'quoteNumber', 'leadId', 'clientName', 'clientEmail', 'clientCompany',
+          'clientAddress', 'projectTitle', 'currency', 'items', 'subtotal',
+          'discountPercent', 'taxRate', 'taxAmount', 'total', 'status',
+          'validUntil', 'terms', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'quoteNumber', 'leadId', 'clientName', 'clientEmail', 'clientCompany',
+          'clientAddress', 'projectTitle', 'currency', 'items', 'subtotal',
+          'discountPercent', 'taxRate', 'taxAmount', 'total', 'status',
+          'validUntil', 'terms', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.quoteNumber is string && data.quoteNumber.size() >= 3 && data.quoteNumber.size() <= 40 && data.quoteNumber.matches('^[A-Z0-9\\-]+$') &&
+        data.leadId is string && data.leadId.size() <= 128 &&
+        data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120 &&
+        data.clientEmail is string && data.clientEmail.size() <= 160 &&
+        data.clientCompany is string && data.clientCompany.size() <= 120 &&
+        data.clientAddress is string && data.clientAddress.size() <= 300 &&
+        data.projectTitle is string && data.projectTitle.size() >= 2 && data.projectTitle.size() <= 160 &&
+        data.currency in ['INR', 'USD'] &&
+        isValidLineItems(data.items) &&
+        data.subtotal is number && data.subtotal >= 0 &&
+        data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 100 &&
+        data.taxRate is number && data.taxRate >= 0 && data.taxRate <= 50 &&
+        data.taxAmount is number && data.taxAmount >= 0 &&
+        data.total is number && data.total >= 0 &&
+        data.status in ['draft', 'sent', 'accepted', 'rejected', 'expired'] &&
+        data.validUntil is string && data.validUntil.size() <= 40 &&
+        data.terms is string && data.terms.size() <= 2500 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInvoice(data) {
+      return data.keys().hasAll([
+          'invoiceNumber', 'quotationId', 'leadId', 'clientName', 'clientEmail',
+          'clientCompany', 'clientAddress', 'clientTaxId', 'projectTitle',
+          'currency', 'items', 'subtotal', 'discountPercent', 'taxRate',
+          'taxAmount', 'total', 'amountPaid', 'status', 'issueDate', 'dueDate',
+          'paymentMethod', 'notes', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'invoiceNumber', 'quotationId', 'leadId', 'clientName', 'clientEmail',
+          'clientCompany', 'clientAddress', 'clientTaxId', 'projectTitle',
+          'currency', 'items', 'subtotal', 'discountPercent', 'taxRate',
+          'taxAmount', 'total', 'amountPaid', 'status', 'issueDate', 'dueDate',
+          'paymentMethod', 'notes', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.invoiceNumber is string && data.invoiceNumber.size() >= 3 && data.invoiceNumber.size() <= 40 && data.invoiceNumber.matches('^[A-Z0-9\\-]+$') &&
+        data.quotationId is string && data.quotationId.size() <= 128 &&
+        data.leadId is string && data.leadId.size() <= 128 &&
+        data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120 &&
+        data.clientEmail is string && data.clientEmail.size() <= 160 &&
+        data.clientCompany is string && data.clientCompany.size() <= 120 &&
+        data.clientAddress is string && data.clientAddress.size() <= 300 &&
+        data.clientTaxId is string && data.clientTaxId.size() <= 40 &&
+        data.projectTitle is string && data.projectTitle.size() >= 2 && data.projectTitle.size() <= 160 &&
+        data.currency in ['INR', 'USD'] &&
+        isValidLineItems(data.items) &&
+        data.subtotal is number && data.subtotal >= 0 &&
+        data.discountPercent is number && data.discountPercent >= 0 && data.discountPercent <= 100 &&
+        data.taxRate is number && data.taxRate >= 0 && data.taxRate <= 50 &&
+        data.taxAmount is number && data.taxAmount >= 0 &&
+        data.total is number && data.total >= 0 &&
+        data.amountPaid is number && data.amountPaid >= 0 && data.amountPaid <= data.total &&
+        data.status in ['draft', 'sent', 'partially_paid', 'paid', 'overdue', 'cancelled'] &&
+        data.issueDate is string && data.issueDate.size() <= 40 &&
+        data.dueDate is string && data.dueDate.size() <= 40 &&
+        data.paymentMethod is string && data.paymentMethod.size() <= 80 &&
+        data.notes is string && data.notes.size() <= 2000 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidStudioSettings(data) {
+      return data.keys().hasAll([
+          'studioName', 'legalEntity', 'email', 'phone', 'address', 'taxId',
+          'bankName', 'accountName', 'accountNumber', 'ifscOrSwift', 'upiId',
+          'defaultTaxRate', 'defaultTerms', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'studioName', 'legalEntity', 'email', 'phone', 'address', 'taxId',
+          'bankName', 'accountName', 'accountNumber', 'ifscOrSwift', 'upiId',
+          'defaultTaxRate', 'defaultTerms', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.studioName is string && data.studioName.size() >= 2 && data.studioName.size() <= 120 &&
+        data.legalEntity is string && data.legalEntity.size() <= 160 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.phone is string && data.phone.size() <= 40 &&
+        data.address is string && data.address.size() <= 300 &&
+        data.taxId is string && data.taxId.size() <= 40 &&
+        data.bankName is string && data.bankName.size() <= 120 &&
+        data.accountName is string && data.accountName.size() <= 120 &&
+        data.accountNumber is string && data.accountNumber.size() <= 60 &&
+        data.ifscOrSwift is string && data.ifscOrSwift.size() <= 40 &&
+        data.upiId is string && data.upiId.size() <= 80 &&
+        data.defaultTaxRate is number && data.defaultTaxRate >= 0 && data.defaultTaxRate <= 50 &&
+        data.defaultTerms is string && data.defaultTerms.size() <= 2500 &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidClientProject(data) {
+      return data.keys().hasAll([
+          'projectCode', 'projectTitle', 'clientName', 'clientEmail',
+          'clientCompany', 'leadId', 'serviceType', 'status', 'progressPercent',
+          'targetLaunchDate', 'stagingUrl', 'repositoryUrl', 'leadEngineer',
+          'summary', 'milestones', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'projectCode', 'projectTitle', 'clientName', 'clientEmail',
+          'clientCompany', 'leadId', 'serviceType', 'status', 'progressPercent',
+          'targetLaunchDate', 'stagingUrl', 'repositoryUrl', 'leadEngineer',
+          'summary', 'milestones', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.projectCode is string && data.projectCode.size() >= 3 && data.projectCode.size() <= 40 && data.projectCode.matches('^[A-Z0-9\\-]+$') &&
+        data.projectTitle is string && data.projectTitle.size() >= 2 && data.projectTitle.size() <= 160 &&
+        data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120 &&
+        data.clientEmail is string && data.clientEmail.size() >= 5 && data.clientEmail.size() <= 160 &&
+        data.clientCompany is string && data.clientCompany.size() <= 120 &&
+        data.leadId is string && data.leadId.size() <= 128 &&
+        data.serviceType is string && data.serviceType.size() >= 2 && data.serviceType.size() <= 100 &&
+        data.status in ['discovery', 'in_progress', 'staging_review', 'launched', 'maintenance'] &&
+        data.progressPercent is number && data.progressPercent >= 0 && data.progressPercent <= 100 &&
+        data.targetLaunchDate is string && data.targetLaunchDate.size() <= 40 &&
+        data.stagingUrl is string && data.stagingUrl.size() <= 240 &&
+        data.repositoryUrl is string && data.repositoryUrl.size() <= 240 &&
+        data.leadEngineer is string && data.leadEngineer.size() <= 80 &&
+        data.summary is string && data.summary.size() <= 1200 &&
+        isValidMilestones(data.milestones) &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSupportTicket(data) {
+      return data.keys().hasAll([
+          'ticketNumber', 'clientUid', 'clientName', 'clientEmail',
+          'clientCompany', 'projectTitle', 'category', 'priority',
+          'subject', 'description', 'status', 'adminResponse',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ticketNumber', 'clientUid', 'clientName', 'clientEmail',
+          'clientCompany', 'projectTitle', 'category', 'priority',
+          'subject', 'description', 'status', 'adminResponse',
+          'sourceCollection', 'sourceDocId',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.ticketNumber is string && data.ticketNumber.size() >= 3 && data.ticketNumber.size() <= 40 && data.ticketNumber.matches('^[A-Z0-9\\-]+$') &&
+        data.clientUid is string && data.clientUid.size() >= 1 && data.clientUid.size() <= 128 &&
+        data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120 &&
+        data.clientEmail is string && data.clientEmail.size() >= 5 && data.clientEmail.size() <= 160 &&
+        data.clientCompany is string && data.clientCompany.size() <= 120 &&
+        data.projectTitle is string && data.projectTitle.size() <= 160 &&
+        data.category in ['bug', 'feature_request', 'billing', 'deployment', 'general'] &&
+        data.priority in ['low', 'medium', 'high', 'urgent'] &&
+        data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 160 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 2500 &&
+        data.status in ['open', 'in_progress', 'waiting_client', 'resolved', 'closed'] &&
+        data.adminResponse is string && data.adminResponse.size() <= 2500 &&
+        (!('sourceCollection' in data) || data.sourceCollection in ['leads', 'client_projects', 'quotations', 'invoices', 'admin']) &&
+        (!('sourceDocId' in data) || (data.sourceDocId is string && data.sourceDocId.size() <= 128)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTeamMember(data) {
+      return data.keys().hasAll([
+          'name', 'role', 'department', 'location', 'initials', 'bio',
+          'focusAreas', 'email', 'phone', 'whatsapp', 'nfcEnabled', 'nfcSlug',
+          'cardSerial', 'tagline', 'displayOrder', 'isActive', 'createdBy',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'role', 'department', 'location', 'initials', 'photoUrl',
+          'bio', 'focusAreas', 'email', 'phone', 'whatsapp', 'nfcEnabled',
+          'nfcSlug', 'cardSerial', 'tagline', 'displayOrder', 'isActive',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.role is string && data.role.size() >= 2 && data.role.size() <= 140 &&
+        data.department in [
+          'Founding Leadership',
+          'Engineering & Architecture',
+          'Product & Delivery',
+          'Design & Growth',
+          'Operations'
+        ] &&
+        data.location is string && data.location.size() >= 2 && data.location.size() <= 100 &&
+        data.initials is string && data.initials.size() >= 1 && data.initials.size() <= 4 && data.initials.matches('^[A-Z0-9]+$') &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 300)) &&
+        data.bio is string && data.bio.size() >= 5 && data.bio.size() <= 800 &&
+        isValidFocusAreas(data.focusAreas) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.phone is string && data.phone.size() <= 32 &&
+        data.whatsapp is string && data.whatsapp.size() <= 160 &&
+        data.nfcEnabled is bool &&
+        data.nfcSlug is string && data.nfcSlug.size() <= 80 && data.nfcSlug.matches('^[a-z0-9\\-]*$') &&
+        data.cardSerial is string && data.cardSerial.size() <= 40 && data.cardSerial.matches('^[A-Z0-9\\-]*$') &&
+        data.tagline is string && data.tagline.size() <= 180 &&
+        data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
+        data.isActive is bool &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll([
+          'author', 'role', 'company', 'projectTitle', 'outcome', 'quote',
+          'rating', 'status', 'isFeatured', 'displayOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'author', 'role', 'company', 'projectTitle', 'outcome', 'quote',
+          'rating', 'status', 'isFeatured', 'displayOrder', 'createdAt', 'updatedAt'
+        ]) &&
+        data.author is string && data.author.size() >= 2 && data.author.size() <= 100 &&
+        data.role is string && data.role.size() <= 100 &&
+        data.company is string && data.company.size() <= 120 &&
+        data.projectTitle is string && data.projectTitle.size() <= 140 &&
+        data.outcome is string && data.outcome.size() <= 120 &&
+        data.quote is string && data.quote.size() >= 10 && data.quote.size() <= 1200 &&
+        data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+        data.status in ['pending', 'approved', 'hidden'] &&
+        data.isFeatured is bool &&
+        data.displayOrder is int && data.displayOrder >= 0 && data.displayOrder <= 999 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'studioName', 'locationText', 'contactEmail', 'contactPhone',
+          'heroEyebrow', 'heroTitle', 'heroSubtitle', 'heroPrimaryCta',
+          'heroSecondaryCta', 'footerTagline', 'linkedinUrl', 'githubUrl',
+          'instagramUrl', 'whatsappEnabled', 'whatsappNumber', 'whatsappTitle',
+          'whatsappSubtitle', 'whatsappGreeting', 'whatsappDefaultMessage',
+          'showAnnouncement', 'announcementText', 'showServicesSection',
+          'showWorkSection', 'showTestimonialsSection', 'showWhyUsSection',
+          'showFaqSection', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'studioName', 'locationText', 'contactEmail', 'contactPhone',
+          'heroEyebrow', 'heroTitle', 'heroSubtitle', 'heroPrimaryCta',
+          'heroSecondaryCta', 'footerTagline', 'linkedinUrl', 'githubUrl',
+          'instagramUrl', 'whatsappEnabled', 'whatsappNumber', 'whatsappTitle',
+          'whatsappSubtitle', 'whatsappGreeting', 'whatsappDefaultMessage',
+          'showAnnouncement', 'announcementText', 'showServicesSection',
+          'showWorkSection', 'showTestimonialsSection', 'showWhyUsSection',
+          'showFaqSection', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.studioName is string && data.studioName.size() >= 2 && data.studioName.size() <= 80 &&
+        data.locationText is string && data.locationText.size() <= 120 &&
+        data.contactEmail is string && data.contactEmail.size() <= 160 &&
+        data.contactPhone is string && data.contactPhone.size() <= 40 &&
+        data.heroEyebrow is string && data.heroEyebrow.size() <= 120 &&
+        data.heroTitle is string && data.heroTitle.size() >= 4 && data.heroTitle.size() <= 180 &&
+        data.heroSubtitle is string && data.heroSubtitle.size() <= 450 &&
+        data.heroPrimaryCta is string && data.heroPrimaryCta.size() <= 60 &&
+        data.heroSecondaryCta is string && data.heroSecondaryCta.size() <= 60 &&
+        data.footerTagline is string && data.footerTagline.size() <= 320 &&
+        data.linkedinUrl is string && data.linkedinUrl.size() <= 240 &&
+        data.githubUrl is string && data.githubUrl.size() <= 240 &&
+        data.instagramUrl is string && data.instagramUrl.size() <= 240 &&
+        data.whatsappEnabled is bool &&
+        data.whatsappNumber is string && data.whatsappNumber.size() <= 24 &&
+        data.whatsappTitle is string && data.whatsappTitle.size() <= 80 &&
+        data.whatsappSubtitle is string && data.whatsappSubtitle.size() <= 120 &&
+        data.whatsappGreeting is string && data.whatsappGreeting.size() <= 320 &&
+        data.whatsappDefaultMessage is string && data.whatsappDefaultMessage.size() <= 240 &&
+        data.showAnnouncement is bool &&
+        data.announcementText is string && data.announcementText.size() <= 180 &&
+        data.showServicesSection is bool &&
+        data.showWorkSection is bool &&
+        data.showTestimonialsSection is bool &&
+        data.showWhyUsSection is bool &&
+        data.showFaqSection is bool &&
+        data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    // ==================== COLLECTION RULES ====================
+
+    // 1. Admins Roster (strictly founder-managed; prevents self-escalation)
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isBootstrappedAdmin() && isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isBootstrappedAdmin() && isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role']);
+      allow delete: if isBootstrappedAdmin() && isValidId(adminId);
+    }
+
+    // 2. First-Party Page Visits (append-only public telemetry; admin-only read/delete)
+    match /page_visits/{visitId} {
+      allow get: if isVerifiedUser() && isValidId(visitId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(visitId) &&
+        isValidPageVisit(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(visitId) && isAdmin();
+    }
+
+    // 3. CRM Leads (PII isolated to admins and the verified owner email; public visitors may only submit validated new inquiries)
+    match /leads/{leadId} {
+      allow get: if isVerifiedUser() && isValidId(leadId) &&
+        (isAdmin() || existing().email == request.auth.token.email);
+      allow list: if isAdmin() ||
+        (isVerifiedUser() && existing().email == request.auth.token.email);
+      allow create: if isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            incoming().status == 'new' &&
+            incoming().source in ['contact_form', 'cost_estimator'] &&
+            incoming().notes == '' &&
+            incoming().consentAccepted == true
+          )
+        );
+      allow update: if isVerifiedUser() && isValidId(leadId) &&
+        isValidLead(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'estimatedValue', 'currency', 'assignedTo',
+            'nextFollowUp', 'notes', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        );
+      allow delete: if isVerifiedUser() && isValidId(leadId) && isAdmin();
+    }
+
+    // 4. Commercial Quotations (isolated to admins and matching verified client email)
+    match /quotations/{quotationId} {
+      allow get: if isVerifiedUser() && isValidId(quotationId) &&
+        (isAdmin() || existing().clientEmail == request.auth.token.email);
+      allow list: if isAdmin() ||
+        (isVerifiedUser() && existing().clientEmail == request.auth.token.email);
+      allow create: if isVerifiedUser() && isValidId(quotationId) &&
+        isValidQuotation(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() && isValidId(quotationId) &&
+        isValidQuotation(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'quoteNumber', 'leadId', 'clientName', 'clientEmail', 'clientCompany',
+            'clientAddress', 'projectTitle', 'currency', 'items', 'subtotal',
+            'discountPercent', 'taxRate', 'taxAmount', 'total', 'status',
+            'validUntil', 'terms', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(quotationId) && isAdmin();
+    }
+
+    // 5. Client Billing Invoices (isolated to admins and matching verified client email)
+    match /invoices/{invoiceId} {
+      allow get: if isVerifiedUser() && isValidId(invoiceId) &&
+        (isAdmin() || existing().clientEmail == request.auth.token.email);
+      allow list: if isAdmin() ||
+        (isVerifiedUser() && existing().clientEmail == request.auth.token.email);
+      allow create: if isVerifiedUser() && isValidId(invoiceId) &&
+        isValidInvoice(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() && isValidId(invoiceId) &&
+        isValidInvoice(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['amountPaid', 'status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'invoiceNumber', 'quotationId', 'leadId', 'clientName', 'clientEmail',
+            'clientCompany', 'clientAddress', 'clientTaxId', 'projectTitle',
+            'currency', 'items', 'subtotal', 'discountPercent', 'taxRate',
+            'taxAmount', 'total', 'amountPaid', 'status', 'issueDate', 'dueDate',
+            'paymentMethod', 'notes', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(invoiceId) && isAdmin();
+    }
+
+    // 6. Studio Billing Profile & Banking Instructions (strictly admin-only)
+    match /studio_settings/{settingId} {
+      allow get: if isVerifiedUser() && isValidId(settingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(settingId) &&
+        isValidStudioSettings(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() && isValidId(settingId) &&
+        isValidStudioSettings(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'studioName', 'legalEntity', 'email', 'phone', 'address', 'taxId',
+          'bankName', 'accountName', 'accountNumber', 'ifscOrSwift', 'upiId',
+          'defaultTaxRate', 'defaultTerms', 'updatedBy', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    // 7. Client Delivery Projects & Milestones (admin-managed; read-isolated to owning verified client email)
+    match /client_projects/{projectId} {
+      allow get: if isVerifiedUser() && isValidId(projectId) &&
+        (isAdmin() || existing().clientEmail == request.auth.token.email);
+      allow list: if isAdmin() ||
+        (isVerifiedUser() && existing().clientEmail == request.auth.token.email);
+      allow create: if isVerifiedUser() && isValidId(projectId) &&
+        isValidClientProject(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() && isValidId(projectId) &&
+        isValidClientProject(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'progressPercent', 'milestones', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'projectCode', 'projectTitle', 'clientName', 'clientEmail',
+            'clientCompany', 'leadId', 'serviceType', 'status', 'progressPercent',
+            'targetLaunchDate', 'stagingUrl', 'repositoryUrl', 'leadEngineer',
+            'summary', 'milestones', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(projectId) && isAdmin();
+    }
+
+    // 8. Client Support Tickets (verified clients can read/create/close their own; admins manage responses and status)
+    match /support_tickets/{ticketId} {
+      allow get: if isVerifiedUser() && isValidId(ticketId) &&
+        (isAdmin() || existing().clientEmail == request.auth.token.email || existing().clientUid == request.auth.uid);
+      allow list: if isAdmin() ||
+        (isVerifiedUser() && existing().clientEmail == request.auth.token.email);
+      allow create: if isVerifiedUser() && isValidId(ticketId) &&
+        isValidSupportTicket(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            incoming().clientUid == request.auth.uid &&
+            incoming().clientEmail == request.auth.token.email &&
+            incoming().status == 'open' &&
+            incoming().adminResponse == '' &&
+            incoming().keys().hasAll(['sourceCollection', 'sourceDocId']) &&
+            isRegisteredClientRecord(incoming().sourceCollection, incoming().sourceDocId)
+          )
+        );
+      allow update: if isVerifiedUser() && isValidId(ticketId) &&
+        isValidSupportTicket(incoming()) &&
+        incoming().ticketNumber == existing().ticketNumber &&
+        incoming().clientUid == existing().clientUid &&
+        incoming().clientEmail == existing().clientEmail &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            isAdmin() && (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'status', 'priority', 'adminResponse', 'updatedAt'
+              ]) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            )
+          ) || (
+            existing().clientEmail == request.auth.token.email &&
+            existing().status != 'closed' &&
+            incoming().status == 'closed' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(ticketId) && isAdmin();
+    }
+
+    // 9. Studio Team Roster & Internal NFC Profiles (public reads active profiles only; exclusively admin-managed writes)
+    match /team_members/{memberId} {
+      allow get: if isValidId(memberId) && (existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isVerifiedUser() && isValidId(memberId) &&
+        isValidTeamMember(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() && isValidId(memberId) &&
+        isValidTeamMember(incoming()) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'role', 'department', 'location', 'initials', 'photoUrl',
+            'bio', 'focusAreas', 'email', 'phone', 'whatsapp', 'nfcEnabled',
+            'nfcSlug', 'cardSerial', 'tagline', 'displayOrder', 'isActive',
+            'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(memberId) && isAdmin();
+    }
+
+    // 10. Client Testimonials & Reviews (public reads approved only; public creates land in pending state for moderation)
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (existing().status == 'approved' || isAdmin());
+      allow list: if existing().status == 'approved' || isAdmin();
+      allow create: if isValidId(testimonialId) &&
+        isValidTestimonial(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            incoming().status == 'pending' &&
+            incoming().isFeatured == false &&
+            incoming().displayOrder == 100
+          )
+        );
+      allow update: if isVerifiedUser() && isValidId(testimonialId) &&
+        isValidTestimonial(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'isFeatured', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'author', 'role', 'company', 'projectTitle', 'outcome', 'quote',
+            'rating', 'status', 'isFeatured', 'displayOrder', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isValidId(testimonialId) && isAdmin();
+    }
+
+    // 11. Public Site Configuration (non-sensitive copy, WhatsApp widget & section toggles; admin-only writes)
+    match /site_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'public';
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(configId) && configId == 'public' &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() && isValidId(configId) && configId == 'public' &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'studioName', 'locationText', 'contactEmail', 'contactPhone',
+          'heroEyebrow', 'heroTitle', 'heroSubtitle', 'heroPrimaryCta',
+          'heroSecondaryCta', 'footerTagline', 'linkedinUrl', 'githubUrl',
+          'instagramUrl', 'whatsappEnabled', 'whatsappNumber', 'whatsappTitle',
+          'whatsappSubtitle', 'whatsappGreeting', 'whatsappDefaultMessage',
+          'showAnnouncement', 'announcementText', 'showServicesSection',
+          'showWorkSection', 'showTestimonialsSection', 'showWhyUsSection',
+          'showFaqSection', 'updatedBy', 'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+  }
+}
