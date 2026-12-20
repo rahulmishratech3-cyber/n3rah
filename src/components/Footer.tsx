@@ -95,7 +95,6 @@ export function Footer({
                   { label: 'Services & Products', page: 'services' },
                   { label: 'Case Studies & Work', page: 'work' },
                   { label: 'Team NFC Cards', page: 'nfc-card' },
-                  { label: '3D NFC Card Studio', page: 'showcase-3d' },
                   { label: 'Blogs & Insights', page: 'blogs' },
                   { label: 'Team & Leadership', page: 'team' },
                   { label: 'Pricing & Estimator', page: 'pricing' },

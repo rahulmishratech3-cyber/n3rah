@@ -1,0 +1,11 @@
+{
+  "functions": {
+    "api/chat.ts": {
+      "maxDuration": 25
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/((?!api/|assets/|src/assets/).*)", "destination": "/index.html" }
+  ]
+}

@@ -361,7 +361,6 @@ export type PublicPage =
   | 'blogs'
   | 'team'
   | 'nfc-card'
-  | 'showcase-3d'
   | 'about'
   | 'contact'
   | 'portal';

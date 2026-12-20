@@ -96,15 +96,6 @@ export function getRouteSeoMeta(route: AppRoute): RouteSeoMeta {
         robots:
           'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
       };
-    case 'showcase-3d':
-      return {
-        path: '/showcase-3d',
-        title: 'Interactive 3D NFC Titanium Card Studio — N3Rah Tech',
-        description:
-          'Inspect N3Rah Tech titanium NFC business cards in interactive 3D with metallic finishes, exploded hardware layers, and studio lighting.',
-        robots:
-          'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
-      };
     case 'about':
       return {
         path: '/about',

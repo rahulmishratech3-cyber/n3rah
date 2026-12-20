@@ -5,7 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { LegalPagesView } from './components/LegalPagesView';
 import { Navbar } from './components/Navbar';
-import { VoiceBotWidget } from './components/VoiceBotWidget';
+import { ChatBotWidget } from './components/ChatBotWidget';
 import { WhatsAppChatWidget } from './components/WhatsAppChatWidget';
 import { TEAM_NFC_CARDS } from './data/editorialData';
 import { LEGAL_DOCUMENTS } from './data/legalDocuments';
@@ -17,7 +17,6 @@ import { HomePage } from './pages/HomePage';
 import { NfcCardPage } from './pages/NfcCardPage';
 import { PricingPage } from './pages/PricingPage';
 import { ServicesPage } from './pages/ServicesPage';
-import { Showcase3DPage } from './pages/Showcase3DPage';
 import { TeamPage } from './pages/TeamPage';
 import { WorkPage } from './pages/WorkPage';
 import { recordPageVisit } from './services/analytics';
@@ -33,7 +32,6 @@ const PUBLIC_PAGES: PublicPage[] = [
   'blogs',
   'team',
   'nfc-card',
-  'showcase-3d',
   'about',
   'contact',
   'portal',
@@ -213,8 +211,6 @@ export default function App() {
     <ErrorBoundary>
       {route.view === 'admin' ? (
         <AdminPanel onExitAdmin={() => navigatePage('home')} />
-      ) : route.view === 'showcase-3d' ? (
-        <Showcase3DPage onBack={() => navigatePage('nfc-card')} />
       ) : (
         <div className="min-h-screen flex flex-col bg-[#F6F9FC] text-slate-900 dark:bg-[#060B14] dark:text-slate-100 transition-colors duration-200">
           {siteConfig.showAnnouncement && siteConfig.announcementText.trim() && (
@@ -321,7 +317,7 @@ export default function App() {
             onNavigateLegal={navigateLegal}
           />
 
-          <VoiceBotWidget onNavigatePage={navigatePage} />
+          <ChatBotWidget onNavigatePage={navigatePage} />
 
           <WhatsAppChatWidget config={siteConfig} />
 
