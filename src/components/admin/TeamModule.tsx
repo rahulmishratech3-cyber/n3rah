@@ -510,6 +510,14 @@ export function TeamModule({ teamMembers }: TeamModuleProps) {
   const activeCount = teamMembers.filter((m) => m.isActive).length;
   const nfcCount = teamMembers.filter((m) => m.isActive && m.nfcEnabled).length;
   const departmentsCovered = new Set(teamMembers.map((m) => m.department)).size;
+  const missingDefaultsCount = useMemo(() => {
+    const existingNames = new Set(
+      teamMembers.map((m) => m.name.trim().toLowerCase())
+    );
+    return STUDIO_TEAM.filter(
+      (preset) => !existingNames.has(preset.name.trim().toLowerCase())
+    ).length;
+  }, [teamMembers]);
 
   return (
     <div className="space-y-6">
@@ -528,7 +536,7 @@ export function TeamModule({ teamMembers }: TeamModuleProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {teamMembers.length === 0 && (
+          {missingDefaultsCount > 0 && (
             <button
               type="button"
               disabled={seedingDefaults}
@@ -536,7 +544,9 @@ export function TeamModule({ teamMembers }: TeamModuleProps) {
               className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
             >
               <DownloadCloud className="w-4 h-4" />
-              {seedingDefaults ? 'Importing...' : 'Import Default Roster'}
+              {seedingDefaults
+                ? 'Importing...'
+                : `Import Default Profiles (${missingDefaultsCount})`}
             </button>
           )}
           <button
