@@ -8,6 +8,7 @@ import {
 } from '../data/editorialData';
 import { db } from '../firebase';
 import { TeamMemberRecord } from '../types';
+import { isTeamPhotoRef, resolveTeamPhotoUrl } from './teamPhotos';
 
 export interface PublicRosterState {
   team: StudioMember[];
@@ -117,12 +118,20 @@ export function usePublicTeamRoster(): PublicRosterState {
     );
 
     getDocs(teamQuery)
-      .then((snap) => {
+      .then(async (snap) => {
         if (!active) return;
-        const records = snap.docs.map((d) => ({
+        const rawRecords = snap.docs.map((d) => ({
           id: d.id,
           ...(d.data() as Omit<TeamMemberRecord, 'id'>),
         }));
+        const records = await Promise.all(
+          rawRecords.map(async (rec) => {
+            if (!isTeamPhotoRef(rec.photoUrl)) return rec;
+            const resolved = await resolveTeamPhotoUrl(rec.photoUrl);
+            return { ...rec, photoUrl: resolved || '' };
+          })
+        );
+        if (!active) return;
         const merged = buildMergedRoster(records);
         setState({
           team: merged.team,

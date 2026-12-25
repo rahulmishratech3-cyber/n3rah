@@ -816,6 +816,50 @@
         "updatedAt"
       ]
     },
+    "TeamMemberPhoto": {
+      "title": "TeamMemberPhoto",
+      "description": "Compressed immutable portrait image stored separately from compact team member metadata documents.",
+      "type": "object",
+      "properties": {
+        "dataUrl": {
+          "type": "string",
+          "minLength": 40,
+          "maxLength": 120000,
+          "pattern": "^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$"
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/png", "image/webp"]
+        },
+        "byteSize": {
+          "type": "integer"
+        },
+        "width": {
+          "type": "integer"
+        },
+        "height": {
+          "type": "integer"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "dataUrl",
+        "mimeType",
+        "byteSize",
+        "width",
+        "height",
+        "createdBy",
+        "createdAt"
+      ]
+    },
     "Testimonial": {
       "title": "Testimonial",
       "description": "Client review submitted via the public Home page form or curated directly by studio administrators.",
@@ -1067,6 +1111,10 @@
     "/team_members/{memberId}": {
       "schema": { "$ref": "#/entities/TeamMember" },
       "description": "Publicly active N3Rah Tech team profiles and internal NFC card roster managed exclusively by studio admins."
+    },
+    "/team_member_photos/{photoId}": {
+      "schema": { "$ref": "#/entities/TeamMemberPhoto" },
+      "description": "Compressed uploaded portrait images for team members; public single-doc get by ID, admin-only create/delete."
     },
     "/testimonials/{testimonialId}": {
       "schema": { "$ref": "#/entities/Testimonial" },

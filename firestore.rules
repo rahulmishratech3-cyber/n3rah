@@ -358,6 +358,25 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidTeamMemberPhoto(data) {
+      return data.keys().hasAll([
+          'dataUrl', 'mimeType', 'byteSize', 'width', 'height', 'createdBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'dataUrl', 'mimeType', 'byteSize', 'width', 'height', 'createdBy', 'createdAt'
+        ]) &&
+        data.dataUrl is string &&
+        data.dataUrl.size() >= 40 &&
+        data.dataUrl.size() <= 120000 &&
+        data.dataUrl.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$') &&
+        data.mimeType in ['image/jpeg', 'image/png', 'image/webp'] &&
+        data.byteSize is int && data.byteSize >= 100 && data.byteSize <= 95000 &&
+        data.width is int && data.width >= 16 && data.width <= 640 &&
+        data.height is int && data.height >= 16 && data.height <= 640 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
     function isValidTestimonial(data) {
       return data.keys().hasAll([
           'author', 'role', 'company', 'projectTitle', 'outcome', 'quote',
@@ -670,6 +689,19 @@ service cloud.firestore {
           ])
         );
       allow delete: if isVerifiedUser() && isValidId(memberId) && isAdmin();
+    }
+
+    // 9b. Team Member Uploaded Portraits (public single-doc get by ID only; immutable; strictly admin-managed writes)
+    match /team_member_photos/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if false;
+      allow create: if isVerifiedUser() && isValidId(photoId) &&
+        isValidTeamMemberPhoto(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(photoId) && isAdmin();
     }
 
     // 10. Client Testimonials & Reviews (public reads approved only; public creates land in pending state for moderation)
